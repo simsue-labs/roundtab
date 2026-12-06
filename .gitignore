@@ -1,0 +1,10 @@
+# keys, binaries and local chain state never belong in the repo
+keys/
+bin/
+*.log
+gnodev.log
+gnokey
+gno
+gnodev
+gnoweb
+gnoland

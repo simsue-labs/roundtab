@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoundTab — one tab, split fairly, settled on chain</title>
+<style>
+  :root {
+    --bg: #0b0f16; --panel: #121823; --line: #24303f; --text: #e6eef7;
+    --muted: #93a4b8; --gold: #ebb34e; --teal: #4fd1c5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 84px 0 40px; }
+  .kicker { color: var(--gold); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; font-size: 13px; }
+  h1 { font-size: 56px; margin: 14px 0 10px; letter-spacing: -0.02em; }
+  .sub { font-size: 21px; color: var(--muted); max-width: 700px; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+  .btn {
+    display: inline-block; padding: 12px 20px; border-radius: 10px; text-decoration: none;
+    font-weight: 600; border: 1px solid var(--line); color: var(--text);
+  }
+  .btn.primary { background: var(--gold); color: #191108; border-color: var(--gold); }
+  .btn:hover { opacity: .92; }
+  section { padding: 44px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 20px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  video, img.shot { width: 100%; border-radius: 14px; border: 1px solid var(--line); display: block; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  code { background: #0e141d; border: 1px solid var(--line); padding: 1px 6px; border-radius: 6px; font-size: 13px; }
+  pre { background: #0e141d; border: 1px solid var(--line); padding: 16px; border-radius: 12px; overflow-x: auto; font-size: 13px; }
+  a { color: var(--teal); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  footer { padding: 40px 0 70px; color: var(--muted); font-size: 14px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--muted); word-break: break-all; }
+  @media (max-width: 760px) {
+    h1 { font-size: 38px; } .grid, .shots { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Gno.land · Gnome Tavern Hackathon 2026</div>
+  <h1>RoundTab 🍺</h1>
+  <p class="sub">A shared tab for a group, on chain. Members log what they paid, the realm derives who owes whom, and every debt is settled with a real GNOT transfer that goes straight from the payer to the creditor.</p>
+  <div class="actions">
+    <a class="btn primary" href="https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab">Open the live realm ↗</a>
+    <a class="btn" href="#demo">Watch the demo</a>
+    <a class="btn" href="https://github.com/simsue-labs/roundtab">Source on GitHub</a>
+  </div>
+</header>
+
+<section>
+  <h2>What it does</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Log it once</h3>
+      <p>Any member records a cost: who paid, how much, what for, and who shared it — evenly or with one amount per person.</p>
+    </div>
+    <div class="card">
+      <h3>Balances are derived</h3>
+      <p>Paid, share and net are computed from the record, never typed in. The ugnot remainder is distributed so the nets always sum to zero.</p>
+    </div>
+    <div class="card">
+      <h3>Settlement is the payment</h3>
+      <p>At most n-1 transfers clear the tab. Each one forwards real ugnot from the payer to the creditor in the same transaction — the realm holds nothing.</p>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <h2>Demo · 2 min</h2>
+  <video controls preload="metadata" poster="img/tab.png">
+    <source src="demo.mp4" type="video/mp4">
+    <source src="demo.webm" type="video/webm">
+    Your browser does not support the video tag. <a href="demo.mp4">Download the demo</a>.
+  </video>
+</section>
+
+<section>
+  <h2>The app, as gnoweb renders it</h2>
+  <div class="shots">
+    <img class="shot" src="img/home.png" alt="RoundTab tab index">
+    <img class="shot" src="img/tab.png" alt="A tab with four members, balances and expenses">
+  </div>
+  <div class="shots" style="margin-top:16px">
+    <img class="shot" src="img/receipt.png" alt="Receipt view of a tab">
+    <img class="shot" src="img/closed.png" alt="A closed, fully settled tab">
+  </div>
+</section>
+
+<section>
+  <h2>How it works</h2>
+  <table>
+    <tr><th>Step</th><th>What happens</th></tr>
+    <tr><td><code>CreateTab(name, displayName)</code></td><td>Anyone opens a tab; the creator is member #1. The tab link is the app.</td></tr>
+    <tr><td><code>JoinTab(tabID, displayName)</code></td><td>Everyone else joins under a name. Addresses are identity.</td></tr>
+    <tr><td><code>AddExpense(…)</code> / <code>AddExpenseSplit(…)</code></td><td>A cost is recorded once and split equally or per person, in ugnot.</td></tr>
+    <tr><td><code>Settle(tabID, to)</code> + coins</td><td>The caller's debt is checked, the coins are forwarded to the creditor through the chain banker, and the payment is recorded.</td></tr>
+    <tr><td><code>CloseTab(tabID)</code></td><td>Only the creator, and only when every balance is exactly zero.</td></tr>
+    <tr><td><code>Render(path)</code></td><td>Index, ledger and receipt, generated from state at read time.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Live on the Onyx testnet</h2>
+  <p>Realm: <span class="mono">gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab</span></p>
+  <p>A settlement on this deployment, in one transaction: carol → realm → dave, 17.25 GNOT.</p>
+  <pre>EVENTS
+{from: g12enmu9…hz9gvl  to: g1pw2c9x…8f0w  coins: 17.25 GNOT}   // caller → realm
+{from: g1pw2c9x…8f0w  to: g1tmaxxd…nfte9t  coins: 17.25 GNOT}   // realm → creditor</pre>
+  <p><a href="https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab:tab/1">Open tab #1 ↗</a> · <a href="https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab:tab/1/receipt">See its receipt ↗</a></p>
+</section>
+
+<section>
+  <h2>Code</h2>
+  <p><code>roundtab.gno</code> crossing API · <code>ledger.gno</code> rules over state · <code>balances.gno</code> derived balances, settle-up plan, GNOT math · <code>render.gno</code> gnoweb UI · <code>receipt.gno</code> printed tab · <code>api.gno</code> read-only accessors · <code>state.gno</code> types and limits.</p>
+  <pre>$ gno test .
+ok      .       1.61s     # 27 tests</pre>
+  <p>No admin, no upgrade hook, no pause switch: state is the ledger, and every mutating call must come straight from a user account.</p>
+</section>
+
+<footer>
+  Built for the Gnome Tavern Hackathon (Gno.land), December 2026 · MIT · <a href="https://github.com/simsue-labs/roundtab">github.com/simsue-labs/roundtab</a>
+</footer>
+
+</div>
+</body>
+</html>
