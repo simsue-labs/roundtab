@@ -28,3 +28,23 @@ func ExpenseCount(tabID int) int {
 	}
 	return len(tabs[tabID-1].Expenses)
 }
+
+// VoidCount returns how many expenses a tab has voided, or 0 for an unknown tab.
+func VoidCount(tabID int) int {
+	if tabID < 1 || tabID > len(tabs) {
+		return 0
+	}
+	return len(tabs[tabID-1].Voids)
+}
+
+// ExpenseVoided reports whether one expense has been voided.
+func ExpenseVoided(tabID int, expenseID int) bool {
+	if tabID < 1 || tabID > len(tabs) {
+		return false
+	}
+	t := tabs[tabID-1]
+	if expenseID < 1 || expenseID > len(t.Expenses) {
+		return false
+	}
+	return isVoided(t, expenseID)
+}

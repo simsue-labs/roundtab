@@ -146,11 +146,27 @@ func renderTab(t *Tab) string {
 		}
 		for i := len(t.Expenses) - 1; i >= start; i-- {
 			e := t.Expenses[i]
-			b.WriteString("| " + itoa(e.ID) + " | " + nameOf(t, e.Payer) + " | " + FormatAmount(e.Amount) + " | ")
-			b.WriteString(e.Memo + " | " + splitText(t, e) + " |\n")
+			memo := e.Memo
+			amount := FormatAmount(e.Amount)
+			if isVoided(t, e.ID) {
+				memo += " _(voided)_"
+				amount = "~~" + amount + "~~"
+			}
+			b.WriteString("| " + itoa(e.ID) + " | " + nameOf(t, e.Payer) + " | " + amount + " | ")
+			b.WriteString(memo + " | " + splitText(t, e) + " |\n")
 		}
 		if start > 0 {
 			b.WriteString("\nShowing the last " + itoa(maxRenderedExpenses) + " of " + itoa(len(t.Expenses)) + " expenses.\n")
+		}
+		b.WriteString("\n")
+	}
+
+	if len(t.Voids) > 0 {
+		b.WriteString("## Corrections\n\n")
+		b.WriteString("A voided expense stays on the record; it is left out of every balance.\n\n")
+		for _, v := range t.Voids {
+			line := "- expense #" + itoa(v.ExpenseID) + " voided by " + nameOf(t, v.By) + " — " + v.Reason + "\n"
+			b.WriteString(line)
 		}
 		b.WriteString("\n")
 	}
@@ -187,6 +203,7 @@ func renderTab(t *Tab) string {
 		b.WriteString("- [Log an uneven expense](" + helpLink("AddExpenseSplit", "tabID="+itoa(t.ID), "payer", "memo", "participantsCSV", "amountsCSV") + ") — one amount per person\n")
 		b.WriteString("- [Join this tab](" + helpLink("JoinTab", "tabID="+itoa(t.ID), "displayName") + ")\n")
 		b.WriteString("- [Change your name](" + helpLink("SetDisplayName", "tabID="+itoa(t.ID), "displayName") + ")\n")
+		b.WriteString("- [Void a mistaken expense](" + helpLink("VoidExpense", "tabID="+itoa(t.ID), "expenseID", "reason") + ") — payer or creator, kept as a correction\n")
 		b.WriteString("- [Leave this tab](" + helpLink("LeaveTab", "tabID="+itoa(t.ID)) + ") — only when your balance is zero\n")
 		b.WriteString("- [Close this tab](" + helpLink("CloseTab", "tabID="+itoa(t.ID)) + ") — creator only, everyone settled\n")
 	}

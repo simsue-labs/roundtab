@@ -23,6 +23,9 @@ func Balances(tabID int) []MemberBalance {
 		rows[i] = MemberBalance{Addr: m.Addr, Name: m.Name}
 	}
 	for _, e := range t.Expenses {
+		if isVoided(t, e.ID) {
+			continue
+		}
 		for i := range rows {
 			if rows[i].Addr == e.Payer {
 				rows[i].Paid += e.Amount
@@ -57,6 +60,9 @@ func TotalSpent(tabID int) int64 {
 	t := getTab(tabID)
 	var total int64
 	for _, e := range t.Expenses {
+		if isVoided(t, e.ID) {
+			continue
+		}
 		total += e.Amount
 	}
 	return total
@@ -71,6 +77,9 @@ func NetBalance(tabID int, addr address) int64 {
 func netFor(t *Tab, addr address) int64 {
 	var net int64
 	for _, e := range t.Expenses {
+		if isVoided(t, e.ID) {
+			continue
+		}
 		if e.Payer == addr {
 			net += e.Amount
 		}

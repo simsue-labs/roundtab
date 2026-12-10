@@ -41,17 +41,26 @@ func renderReceipt(t *Tab) string {
 		from = len(t.Expenses) - 30
 		b.WriteString(row("  (earlier items omitted)"))
 	}
+	voids := 0
 	for i, e := range t.Expenses[from:] {
 		who := "  paid by " + nameOf(t, e.Payer)
 		if len(e.Participants) != len(t.Members) {
 			who += " - split with " + itoa(len(e.Participants))
 		}
-		b.WriteString(money(itoa(from+i+1)+". "+truncate(e.Memo, 24), FormatAmount(e.Amount)))
+		memo := truncate(e.Memo, 24)
+		if isVoided(t, e.ID) {
+			memo = truncate(e.Memo, 19) + " VOID"
+			voids++
+		}
+		b.WriteString(money(itoa(from+i+1)+". "+memo, FormatAmount(e.Amount)))
 		b.WriteString(row(who))
 	}
 
 	b.WriteString(rule)
 	b.WriteString(money("TOTAL", FormatAmount(TotalSpent(t.ID))+" GNOT"))
+	if voids > 0 {
+		b.WriteString(row("  (VOID rows are not in the total)"))
+	}
 	var settled int64
 	for _, s := range t.Settlements {
 		settled += s.Amount

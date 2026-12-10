@@ -193,6 +193,41 @@ func recordSettlement(t *Tab, from address, to address, amount int64, now time.T
 	t.Settlements = append(t.Settlements, Settlement{From: from, To: to, Amount: amount, At: now})
 }
 
+// voidExpense marks an expense as void. The payer or the tab creator may void
+// it, and the reason is kept with the correction. Nothing is erased: the
+// expense keeps its ID, amount and split, and every balance is derived from
+// the record minus its voids, so a reader can still see the mistake and who
+// corrected it.
+func voidExpense(t *Tab, caller address, expenseID int, reason string, now time.Time) {
+	requireOpen(t)
+	requireMember(t, caller)
+	if expenseID < 1 || expenseID > len(t.Expenses) {
+		panic("unknown expense id")
+	}
+	e := t.Expenses[expenseID-1]
+	if caller != e.Payer && caller != t.Creator {
+		panic("only the payer or the tab creator can void this expense")
+	}
+	if isVoided(t, expenseID) {
+		panic("expense is already voided")
+	}
+	reason = cleanLine(reason, MaxMemoLen)
+	if reason == "" {
+		reason = "correction"
+	}
+	t.Voids = append(t.Voids, Void{ExpenseID: expenseID, By: caller, Reason: reason, At: now})
+}
+
+// isVoided reports whether an expense has been voided.
+func isVoided(t *Tab, expenseID int) bool {
+	for _, v := range t.Voids {
+		if v.ExpenseID == expenseID {
+			return true
+		}
+	}
+	return false
+}
+
 // closeTab ends a fully settled tab at its creator's request.
 func closeTab(t *Tab, caller address) {
 	requireOpen(t)

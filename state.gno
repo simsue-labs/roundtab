@@ -63,6 +63,17 @@ type Settlement struct {
 	At     time.Time
 }
 
+// Void records that an expense was voided: a mistake, a duplicate, a bill that
+// was never actually paid. The expense itself stays in the record untouched and
+// the void is appended next to it, so the history keeps both what was claimed
+// and who corrected it, and when.
+type Void struct {
+	ExpenseID int
+	By        address
+	Reason    string
+	At        time.Time
+}
+
 // Tab is the ledger for one group.
 type Tab struct {
 	ID          int
@@ -73,6 +84,7 @@ type Tab struct {
 	Members     []Member
 	Expenses    []Expense
 	Settlements []Settlement
+	Voids       []Void
 }
 
 // tabs is the realm state, indexed by position; Tab.ID is position+1.

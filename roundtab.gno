@@ -76,6 +76,15 @@ func AddExpenseSplit(cur realm, tabID int, payer string, memo string, participan
 	return addExpenseSplit(getTab(tabID), cur.Previous().Address(), payerAddr, memo, participantsCSV, amountsCSV, time.Now())
 }
 
+// VoidExpense marks an expense as void without erasing it. The payer or the tab
+// creator may void it, and the reason is kept with the correction. Every
+// balance, the settle-up plan and the total spent are derived from the record
+// minus its voids, so the ledger never has to be rewritten to fix a typo.
+func VoidExpense(cur realm, tabID int, expenseID int, reason string) {
+	assertUserCall(cur)
+	voidExpense(getTab(tabID), cur.Previous().Address(), expenseID, reason, time.Now())
+}
+
 // Settle pays down part of the caller's debt on a tab. The coins attached to
 // the call are forwarded to the creditor in the same transaction, so the realm
 // never holds anybody's money for longer than the call that carried it.

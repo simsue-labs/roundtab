@@ -10,7 +10,8 @@ goes from the payer straight to the creditor in the same transaction.
 The realm is the app. Open a tab link in gnoweb and you get the ledger, the
 balances and the settle-up plan, rendered by the realm itself.
 
-- **Live on the Onyx testnet:** [open the realm](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab) · [tab #1](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab:tab/1) · [receipt](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab:tab/1/receipt)
+- **Live on the Onyx testnet (v2, current):** [open the realm](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2) · [tab #1, with a voided expense](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2:tab/1) · [tab #2, closed](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2:tab/2) · [receipt](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2:tab/1/receipt)
+- **First deployment (v1, 2026-12-06):** [roundtab](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab) — kept live because a Gno.land realm cannot be upgraded in place; v2 adds uneven splits, bounded rendering and corrections.
 - **Demo video (2 min):** [docs/demo.mp4](docs/demo.mp4) · **Landing page:** https://simsue-labs.github.io/roundtab/
 - **Built for:** Gnome Tavern Hackathon (Gno.land), December 2026
 
@@ -40,12 +41,33 @@ beyond the transaction that carries them.
 | `JoinTab(tabID, displayName)` | anyone | Joins an open tab under a display name. |
 | `AddExpense(tabID, payer, amountGNOT, memo, participants)` | any member | Records a shared cost and splits it equally (in ugnot, remainder to the first participants). Empty participant list = everyone on the tab. |
 | `AddExpenseSplit(tabID, payer, memo, participants, amounts)` | any member | Records a cost that was not shared evenly: one amount per participant, in GNOT. |
+| `VoidExpense(tabID, expenseID, reason)` | the expense's payer, or the tab creator | Marks a mistake as void without erasing it. The entry stays on the record, out of every balance, and the reason is kept with the correction. |
 | `Settle(tabID, to)` + coins attached | any member who owes | Forwards the attached ugnot to the creditor and records the payment. |
 | `CloseTab(tabID)` | creator | Closes the tab once every balance is exactly zero. |
 | `Render(path)` | reader | `""` → tab index, `tab/{id}` → ledger page. |
 
 Read-only helpers: `TabCount`, `TabOpen`, `MemberCount`, `ExpenseCount`,
-`TotalSpent`, `Balances`, `NetBalance`, `SuggestedSettlements`.
+`VoidCount`, `ExpenseVoided`, `TotalSpent`, `Balances`, `NetBalance`,
+`SuggestedSettlements`.
+
+### Corrections without rewriting history
+
+A shared ledger is wrong at least once per trip: a bill logged twice, a taxi
+entered as 120 instead of 12, a dinner that was cancelled. The obvious fix —
+editing the row — destroys exactly the property the ledger exists for, because
+anyone can then argue about what the record used to say.
+
+So RoundTab has no edit and no delete. A wrong expense is **voided**: the
+expense keeps its ID, amount, split, payer and timestamp, a `Void` record is
+appended with who voided it, when, and why, and every derived number — paid,
+share, net, total spent, settle-up plan — simply skips the voided entry. The
+page shows the voided line struck through, under `## Corrections`; the receipt
+prints it with `VOID` and leaves it out of the total. Only the expense's payer
+or the tab's creator can void, and a void that is itself a mistake is visible
+as such: the record shows both entries. Initiated by `VoidExpense`, tested in
+`void_test.gno` and exercised on the live deployment (tab #1, expense #3):
+
+![A voided expense and its correction on the live tab](docs/img/corrections.png)
 
 ### The settle-up plan
 
@@ -66,8 +88,11 @@ balances.gno     derived balances, settle-up plan, GNOT parsing/formatting
 render.gno       the gnoweb UI (markdown tables, action links)
 api.gno          read-only accessors for other realms and indexers
 state.gno        types, limits, the realm's storage
+receipt.gno      the printed tab as a monospace card
 errors.gno       sentinel errors for argument problems
-roundtab_test.gno 27 tests: rules, splits, coin movement, rendering
+roundtab_test.gno     realm calls, splits, coin movement, rendering (27 tests)
+void_test.gno         corrections: who may void, and what a void changes (6 tests)
+roundtab_property_test.gno  invariants under random ledgers (2 tests, 900 cases)
 ```
 
 Two design decisions worth naming:
@@ -127,9 +152,34 @@ done
 
 # GNOROOT must point at a gnolang/gno v1.8.1 checkout for the stdlib sources
 export GNOROOT=/path/to/gno
-./gno test .        # 27 tests
+./gno test .        # 31 tests
 ./gno fmt .
 ```
+
+The suite is in four files: `roundtab_test.gno` (realm calls, splits, coin
+movement, splitting arithmetic, rendering), `void_test.gno` (correction rules
+and their effect on every derived number), `roundtab_property_test.gno` (400
+random expenses, voids and settlements checked against the ledger's invariants
+after every step, plus 500 split-arithmetic cases), and `receipt`/render cases
+inside the first file.
+
+### Verify the live deployment yourself
+
+`scripts/verify-live.sh` checks the deployment without trusting the page it
+renders: it compares every `.gno` file in this repository byte for byte with
+the package stored on Onyx (that is what "the code is the code that runs"
+means here), fetches every tab and receipt through the node's own query API,
+and then checks the numbers the realm prints against each other — nets sum to
+exactly zero, paid and share both add up to the total spent, the settle-up plan
+matches the open balances and never uses more than `n-1` transfers, and the
+receipt total matches the tab total.
+
+```sh
+./scripts/verify-live.sh          # read-only; needs gnokey, no key, no gas
+```
+
+Its current output on v2 ends with `PASSED: the deployment matches this
+repository and every tab's numbers agree.`
 
 Local chain with the realm auto-loaded and four funded accounts:
 
@@ -144,11 +194,12 @@ Local chain with the realm auto-loaded and four funded accounts:
 
 | | |
 | --- | --- |
-| Realm | `gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab` |
-| gnoweb | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab |
-| Tab #1 (open) | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab:tab/1 |
-| Tab #2 (closed) | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab:tab/2 |
-| Receipt | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab:tab/1/receipt |
+| Realm (v2, current) | `gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2` — deployed 2026-12-10, height 1,756,645 |
+| gnoweb | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2 |
+| Tab #1 (open, holds a voided expense) | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2:tab/1 |
+| Tab #2 (settled and closed) | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2:tab/2 |
+| Receipt | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2:tab/1/receipt |
+| First deployment (v1) | `…/roundtab` — the 2026-12-06 deployment, still live and readable |
 
 A real settlement on that deployment, in one transaction — the caller's coins
 land in the realm and leave it again in the same call:
@@ -186,9 +237,21 @@ path.
 - One denomination (`ugnot`), at most 50 members and 500 expenses per tab.
 - Splits are equal or explicitly per person; there is no percentage or weight
   based split.
+- Corrections are voids, not edits: an entry is never rewritten, so a group
+  fixes a mistake by appending the correction (and, once coins have moved
+  against a voided expense, the settle-up plan simply flips direction for the
+  difference).
 - Names and memos are capped and cleaned so they cannot break the rendered
   table; they are display text, not identity. Addresses are identity.
 - Testnet only for now. The code uses nothing testnet-specific.
+
+## Timeline
+
+| When | What |
+| ---- | ---- |
+| 2026-12-06 | Repository created; v1 deployed to Onyx (tab #1 already carries four members and real settlements) |
+| 2026-12-07 | Demo video, landing page, 26 tests, first hackathon build |
+| 2026-12-10 | v2 deployed: uneven splits, bounded rendering, corrections; property tests and the live verifier added |
 
 ## Screenshots
 
@@ -196,6 +259,10 @@ path.
 | --- | --- |
 | ![index](docs/img/home.png) | ![balances](docs/img/paid.png) |
 | ![receipt](docs/img/receipt.png) | ![closed](docs/img/closed.png) |
+| ![tab v2, with a voided expense](docs/img/tab_v2.png) | ![corrections](docs/img/corrections.png) |
+
+The first four screenshots are from the December 6 deployment; the last two are
+the v2 deployment in gnoweb's current UI.
 
 ## License
 
