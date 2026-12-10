@@ -14,6 +14,7 @@ balances and the settle-up plan, rendered by the realm itself.
 - **First deployment (v1, 2026-12-06):** [roundtab](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab) — kept live because a Gno.land realm cannot be upgraded in place; v2 adds uneven splits, bounded rendering and corrections.
 - **Demo video (2 min):** [docs/demo.mp4](docs/demo.mp4) · **v2 in 84 seconds:** [docs/demo-v2.mp4](docs/demo-v2.mp4) · **Landing page:** https://simsue-labs.github.io/roundtab/
 - **Built for:** Gnome Tavern Hackathon (Gno.land), December 2026
+- **Judging this?** [docs/JUDGES.md](docs/JUDGES.md) maps each claim to the file or live page that proves it.
 
 ![RoundTab tab page](docs/img/tab.png)
 
