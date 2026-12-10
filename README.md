@@ -175,8 +175,10 @@ matches the open balances and never uses more than `n-1` transfers, and the
 receipt total matches the tab total.
 
 ```sh
-./scripts/verify-live.sh          # read-only; needs gnokey, no key, no gas
+bash scripts/verify-live.sh       # read-only; needs gnokey, no key, no gas
 ```
+
+(A clone keeps the executable bit, so `./scripts/verify-live.sh` works there too.)
 
 Its current output on v2 ends with `PASSED: the deployment matches this
 repository and every tab's numbers agree.`
