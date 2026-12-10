@@ -30,11 +30,20 @@ echo "package : $PKGPATH"
 echo "key     : $KEY_NAME in $GNOKEY_HOME"
 echo
 
+# The realm is deployed from a staging copy: the package takes the .gno files
+# and gnomod.toml, never the tests, so what is on chain is what gno test ran on.
+STAGE="$(mktemp -d)"
+trap 'rm -rf "$STAGE"' EXIT
+cp "$(dirname "$0")"/../*.gno "$(dirname "$0")"/../gnomod.toml "$STAGE"/
+rm -f "$STAGE"/*_test.gno
+echo "staged: $(ls "$STAGE" | tr '\n' ' ')"
+echo
+
 printf '%s\n' "$GNOKEY_PASS" | "$GNOKEY" maketx addpkg \
   --home "$GNOKEY_HOME" \
   --insecure-password-stdin \
   -pkgpath "$PKGPATH" \
-  -pkgdir . \
+  -pkgdir "$STAGE" \
   -gas-fee "$GAS_FEE" \
   -gas-wanted "$GAS_WANTED" \
   -broadcast \
