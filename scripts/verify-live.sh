@@ -39,9 +39,22 @@ query() { # query <query-path> <data>
   "$GNOKEY" query -remote "$REMOTE" -data "$2" "$1" 2>&1 | sed '1{/^height: /d}' | sed '1{/^data: /s/^data: //}'
 }
 
+# A missing tool is an environment problem, not a failed deployment: report it
+# as such instead of printing every file as "differs from the deployed file".
+if ! command -v "$GNOKEY" >/dev/null 2>&1; then
+  printf '%s\n' \
+    "verify-live: '$GNOKEY' is not on PATH, so nothing was queried." \
+    "Nothing is wrong with the deployment; install the Gno toolchain and re-run:" \
+    "  git clone https://github.com/gnolang/gno && cd gno && make install" \
+    "or point at an existing binary:" \
+    "  GNOKEY=/path/to/gnokey bash scripts/verify-live.sh" >&2
+  exit 2
+fi
+
 note "RoundTab live verification"
 note "  realm:  $PKG"
 note "  remote: $REMOTE"
+note "  gnokey: $("$GNOKEY" version 2>/dev/null | head -1)"
 note ""
 
 # ---------------------------------------------------------------- 1. source
