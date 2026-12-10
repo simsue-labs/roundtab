@@ -180,6 +180,11 @@ receipt total matches the tab total.
 bash scripts/verify-live.sh       # read-only; needs gnokey, no key, no gas
 ```
 
+`gnokey` comes from a Gno build (`git clone https://github.com/gnolang/gno &&
+cd gno && make install`). If it is not on PATH the script says so and exits
+with code 2 instead of reporting a mismatch, so a missing toolchain never looks
+like a failed deployment.
+
 (A clone keeps the executable bit, so `./scripts/verify-live.sh` works there too.)
 
 Its current output on v2 ends with `PASSED: the deployment matches this
