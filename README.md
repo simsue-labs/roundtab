@@ -12,7 +12,7 @@ balances and the settle-up plan, rendered by the realm itself.
 
 - **Live on the Onyx testnet (v2, current):** [open the realm](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2) · [tab #1, with a voided expense](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2:tab/1) · [tab #2, closed](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2:tab/2) · [receipt](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2:tab/1/receipt)
 - **First deployment (v1, 2026-12-06):** [roundtab](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab) — kept live because a Gno.land realm cannot be upgraded in place; v2 adds uneven splits, bounded rendering and corrections.
-- **Demo video (2 min):** [docs/demo.mp4](docs/demo.mp4) · **Landing page:** https://simsue-labs.github.io/roundtab/
+- **Demo video (2 min):** [docs/demo.mp4](docs/demo.mp4) · **v2 in 84 seconds:** [docs/demo-v2.mp4](docs/demo-v2.mp4) · **Landing page:** https://simsue-labs.github.io/roundtab/
 - **Built for:** Gnome Tavern Hackathon (Gno.land), December 2026
 
 ![RoundTab tab page](docs/img/tab.png)
@@ -65,7 +65,8 @@ page shows the voided line struck through, under `## Corrections`; the receipt
 prints it with `VOID` and leaves it out of the total. Only the expense's payer
 or the tab's creator can void, and a void that is itself a mistake is visible
 as such: the record shows both entries. Initiated by `VoidExpense`, tested in
-`void_test.gno` and exercised on the live deployment (tab #1, expense #3):
+`void_test.gno`, exercised on the live deployment (tab #1, expense #3) and
+walked through in [docs/demo-v2.mp4](docs/demo-v2.mp4):
 
 ![A voided expense and its correction on the live tab](docs/img/corrections.png)
 
