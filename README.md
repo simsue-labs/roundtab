@@ -204,7 +204,7 @@ Local chain with the realm auto-loaded and four funded accounts:
 
 | | |
 | --- | --- |
-| Realm (v3, current) | `gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v3` — deployed 2026-12-11 02:52 KST, height 1,762,579, tx `x31YrLogTUFux2iD1GhaAtHo9/q480YBor7A+DxSxlY=` |
+| Realm (v3, current) | `gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v3` — deployed 2026-12-11 02:35 KST, height 1,762,579, tx `x31YrLogTUFux2iD1GhaAtHo9/q480YBor7A+DxSxlY=` |
 | gnoweb | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v3 |
 | Tab #1 (open, holds a voided expense) | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v3:tab/1 |
 | Receipt | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v3:tab/1/receipt |
