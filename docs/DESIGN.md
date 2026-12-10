@@ -43,6 +43,23 @@ participants in the list:
 The split is deterministic, documented in the UI, and tested with a 10 ugnot
 expense over three members.
 
+## Correcting
+
+There is no edit and no delete. A shared ledger gets things wrong, and the
+useful trace of a mistake is the mistake itself: an expense that was voided is
+still an expense that someone entered, and the correction says who noticed.
+So `VoidExpense(expenseID, reason)` appends a `Void{ExpenseID, By, Reason, At}`
+to the tab, and every derived value skips voided expenses: `netFor`, `Paid`,
+`Owed`, `TotalSpent`, `SuggestedSettlements` and both renders. The expense
+keeps its ID, so a void can never shift the numbers of other entries, and an
+already voided expense cannot be voided again.
+
+Who may void follows the same reasoning as who may log: the expense's payer or
+the tab's creator. A member who is neither cannot alter someone else's entry,
+and a closed tab takes no corrections. Voiding moves no coins; if a settlement
+was already made against a voided expense, the nets simply flip direction and
+the settle-up plan asks for the difference back.
+
 ## Settling
 
 A settlement is a payment, not a promise, so `Settle` does three things in one
@@ -103,3 +120,16 @@ delegate. The rules live in `ledger.gno` as plain functions over state, so each
 rule is tested directly, including every panic path. The shell itself is covered
 end to end (`CreateTab` → `JoinTab` → `AddExpense` → `Settle` → `CloseTab`),
 with real coins moved through the banker in the test chain.
+
+Two more layers sit on top of the case tests:
+
+- **Invariants over random ledgers** (`roundtab_property_test.gno`). A fixed
+  pseudo-random sequence applies 400 mixes of equal splits, uneven splits,
+  partial settlements and voids to one tab; after every step the test checks
+  that shares sum to their expense, nets sum to zero, paid and owed add up to
+  the total spent, the settle-up plan clears every balance in at most `n-1`
+  transfers, and the tab and receipt still render. The generator is a small
+  LCG with a fixed seed, so a failure is reproducible from the step number.
+- **The live deployment** (`scripts/verify-live.sh`). The same invariants are
+  checked against the state on Onyx, through the node's query API, together
+  with a byte comparison of every file here against the package on chain.

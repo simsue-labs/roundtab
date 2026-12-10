@@ -30,6 +30,7 @@
   section { padding: 44px 0; border-top: 1px solid var(--line); }
   h2 { font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 20px; }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid.four { grid-template-columns: repeat(4, 1fr); }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
   .card h3 { margin: 0 0 8px; font-size: 17px; }
   .card p { margin: 0; color: var(--muted); font-size: 15px; }
@@ -45,7 +46,7 @@
   footer { padding: 40px 0 70px; color: var(--muted); font-size: 14px; }
   .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--muted); word-break: break-all; }
   @media (max-width: 760px) {
-    h1 { font-size: 38px; } .grid, .shots { grid-template-columns: 1fr; }
+    h1 { font-size: 38px; } .grid, .grid.four, .shots { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -57,7 +58,7 @@
   <h1>RoundTab 🍺</h1>
   <p class="sub">A shared tab for a group, on chain. Members log what they paid, the realm derives who owes whom, and every debt is settled with a real GNOT transfer that goes straight from the payer to the creditor.</p>
   <div class="actions">
-    <a class="btn primary" href="https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab">Open the live realm ↗</a>
+    <a class="btn primary" href="https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2">Open the live realm ↗</a>
     <a class="btn" href="#demo">Watch the demo</a>
     <a class="btn" href="https://github.com/simsue-labs/roundtab">Source on GitHub</a>
   </div>
@@ -65,7 +66,7 @@
 
 <section>
   <h2>What it does</h2>
-  <div class="grid">
+  <div class="grid four">
     <div class="card">
       <h3>Log it once</h3>
       <p>Any member records a cost: who paid, how much, what for, and who shared it — evenly or with one amount per person.</p>
@@ -77,6 +78,10 @@
     <div class="card">
       <h3>Settlement is the payment</h3>
       <p>At most n-1 transfers clear the tab. Each one forwards real ugnot from the payer to the creditor in the same transaction — the realm holds nothing.</p>
+    </div>
+    <div class="card">
+      <h3>Corrections, not edits</h3>
+      <p>A wrong bill is voided, never rewritten: the entry stays on the record, out of every balance, with who corrected it and why. History cannot be quietly edited.</p>
     </div>
   </div>
 </section>
@@ -100,6 +105,10 @@
     <img class="shot" src="img/receipt.png" alt="Receipt view of a tab">
     <img class="shot" src="img/closed.png" alt="A closed, fully settled tab">
   </div>
+  <div class="shots" style="margin-top:16px">
+    <img class="shot" src="img/tab_v2.png" alt="The v2 tab page in gnoweb">
+    <img class="shot" src="img/corrections.png" alt="A voided expense and its correction">
+  </div>
 </section>
 
 <section>
@@ -109,6 +118,7 @@
     <tr><td><code>CreateTab(name, displayName)</code></td><td>Anyone opens a tab; the creator is member #1. The tab link is the app.</td></tr>
     <tr><td><code>JoinTab(tabID, displayName)</code></td><td>Everyone else joins under a name. Addresses are identity.</td></tr>
     <tr><td><code>AddExpense(…)</code> / <code>AddExpenseSplit(…)</code></td><td>A cost is recorded once and split equally or per person, in ugnot.</td></tr>
+    <tr><td><code>VoidExpense(tabID, expenseID, reason)</code></td><td>The payer or the tab creator voids a mistake. The entry stays, out of every balance and total; the correction is appended with its reason.</td></tr>
     <tr><td><code>Settle(tabID, to)</code> + coins</td><td>The caller's debt is checked, the coins are forwarded to the creditor through the chain banker, and the payment is recorded.</td></tr>
     <tr><td><code>CloseTab(tabID)</code></td><td>Only the creator, and only when every balance is exactly zero.</td></tr>
     <tr><td><code>Render(path)</code></td><td>Index, ledger and receipt, generated from state at read time.</td></tr>
@@ -117,19 +127,25 @@
 
 <section>
   <h2>Live on the Onyx testnet</h2>
-  <p>Realm: <span class="mono">gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab</span></p>
+  <p>Realm: <span class="mono">gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2</span> (deployed 2026-12-10). The first deployment, <span class="mono">…/roundtab</span>, stays live: a Gno.land realm cannot be upgraded in place.</p>
   <p>A settlement on this deployment, in one transaction: carol → realm → dave, 17.25 GNOT.</p>
   <pre>EVENTS
 {from: g12enmu9…hz9gvl  to: g1pw2c9x…8f0w  coins: 17.25 GNOT}   // caller → realm
 {from: g1pw2c9x…8f0w  to: g1tmaxxd…nfte9t  coins: 17.25 GNOT}   // realm → creditor</pre>
-  <p><a href="https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab:tab/1">Open tab #1 ↗</a> · <a href="https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab:tab/1/receipt">See its receipt ↗</a></p>
+  <p><a href="https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2:tab/1">Open tab #1 ↗</a> (it holds a voided expense) · <a href="https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2:tab/2">closed tab #2 ↗</a> · <a href="https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2:tab/1/receipt">receipt ↗</a></p>
 </section>
 
 <section>
   <h2>Code</h2>
   <p><code>roundtab.gno</code> crossing API · <code>ledger.gno</code> rules over state · <code>balances.gno</code> derived balances, settle-up plan, GNOT math · <code>render.gno</code> gnoweb UI · <code>receipt.gno</code> printed tab · <code>api.gno</code> read-only accessors · <code>state.gno</code> types and limits.</p>
   <pre>$ gno test .
-ok      .       1.61s     # 27 tests</pre>
+ok      .       7.45s     # 31 tests, four files
+
+$ ./scripts/verify-live.sh
+ok    ledger.gno matches the deployed file
+...
+PASSED: the deployment matches this repository and every tab's numbers agree.</pre>
+  <p><code>scripts/verify-live.sh</code> compares every file in this repo with the package on Onyx, renders every tab through the node's query API, and checks the realm's own numbers against each other (nets sum to zero, paid and share add up to spent, the plan matches the open balances). Read-only: no key, no gas.</p>
   <p>No admin, no upgrade hook, no pause switch: state is the ledger, and every mutating call must come straight from a user account.</p>
 </section>
 
