@@ -560,12 +560,35 @@ func TestAddExpenseSplitRules(t *testing.T) {
 		{"too few amounts", alice.String() + "," + bob.String(), "5", "every participant needs exactly one amount"},
 		{"bad amount", alice.String(), "abc", "invalid share amount"},
 		{"zero amount", alice.String(), "0", "invalid share amount"},
+		// Positions must correspond: one side may not silently skip a slot the
+		// other side is using.
+		{"empty participant slot", alice.String() + ",," + bob.String(), "1,2,3", "every participant needs exactly one amount"},
+		{"empty amount slot", alice.String() + "," + bob.String(), "1,", "every participant needs exactly one amount"},
 	}
 	for _, c := range cases {
 		func() {
 			defer expectPanic(t, c.want)
 			addExpenseSplit(tab, alice, alice, "memo", c.parts, c.amounts, time.Now())
 		}()
+	}
+}
+
+// TestAddExpenseSplitTrailingComma pins the one tolerated asymmetry: a trailing
+// comma on both sides is an empty slot on both sides, so the lists still line up.
+func TestAddExpenseSplitTrailingComma(t *testing.T) {
+	tab := fresh()
+	parts := alice.String() + "," + bob.String() + ","
+	amounts := "4,6,"
+	id := addExpenseSplit(tab, alice, alice, "ribs", parts, amounts, time.Now())
+	exp := tab.Expenses[id-1]
+	if len(exp.Participants) != 2 || len(exp.Shares) != 2 {
+		t.Fatalf("want 2 participants and 2 shares, got %d and %d", len(exp.Participants), len(exp.Shares))
+	}
+	if exp.Participants[0] != alice || exp.Participants[1] != bob {
+		t.Fatalf("participants misaligned: %v", exp.Participants)
+	}
+	if exp.Shares[0] != 4_000_000 || exp.Shares[1] != 6_000_000 {
+		t.Fatalf("shares misaligned: %v", exp.Shares)
 	}
 }
 
