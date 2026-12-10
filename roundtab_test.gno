@@ -377,6 +377,20 @@ func TestLeaveKeepsPayerHistory(t *testing.T) {
 	leaveTab(tab, alice)
 }
 
+func TestLeaveKeepsParticipantHistory(t *testing.T) {
+	tab := fresh()
+	addExpense(tab, alice, alice, 30_000_000, "dinner", "", time.Now())
+	// Settle bob up by hand so the balance rule cannot be what stops him: his
+	// only remaining tie to the tab is the share he already consumed.
+	tab.Settlements = append(tab.Settlements, Settlement{From: bob, To: alice, Amount: 10_000_000})
+	if netFor(tab, bob) != 0 {
+		t.Fatalf("setup: bob should be even, net %d", netFor(tab, bob))
+	}
+
+	defer expectPanic(t, "you have a share on this tab")
+	leaveTab(tab, bob)
+}
+
 func TestBalancesTable(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
 	id := CreateTab(cross(cur), "table", "alice")

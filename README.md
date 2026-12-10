@@ -10,7 +10,8 @@ goes from the payer straight to the creditor in the same transaction.
 The realm is the app. Open a tab link in gnoweb and you get the ledger, the
 balances and the settle-up plan, rendered by the realm itself.
 
-- **Live on the Onyx testnet (v2, current):** [open the realm](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2) · [tab #1, with a voided expense](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2:tab/1) · [tab #2, closed](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2:tab/2) · [receipt](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2:tab/1/receipt)
+- **Live on the Onyx testnet (v3, current):** [open the realm](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v3) · [tab #1, four members, a voided expense, one real settlement](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v3:tab/1) · [receipt](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v3:tab/1/receipt)
+- **Previous deployments:** [v2](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2) (2026-12-10, keeps a settled/closed tab #2) and [v1](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab) — a Gno.land realm cannot be upgraded in place, so each fix ships as a new path.
 - **First deployment (v1, 2026-12-06):** [roundtab](https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab) — kept live because a Gno.land realm cannot be upgraded in place; v2 adds uneven splits, bounded rendering and corrections.
 - **Demo video (2 min):** [docs/demo.mp4](docs/demo.mp4) · **v2 in 84 seconds:** [docs/demo-v2.mp4](docs/demo-v2.mp4) · **Landing page:** https://simsue-labs.github.io/roundtab/
 - **Built for:** Gnome Tavern Hackathon (Gno.land), December 2026
@@ -203,11 +204,10 @@ Local chain with the realm auto-loaded and four funded accounts:
 
 | | |
 | --- | --- |
-| Realm (v2, current) | `gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2` — deployed 2026-12-10, height 1,756,645 |
-| gnoweb | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2 |
-| Tab #1 (open, holds a voided expense) | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2:tab/1 |
-| Tab #2 (settled and closed) | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2:tab/2 |
-| Receipt | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2:tab/1/receipt |
+| Realm (v3, current) | `gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v3` — deployed 2026-12-11 02:52 KST, height 1,762,579, tx `x31YrLogTUFux2iD1GhaAtHo9/q480YBor7A+DxSxlY=` |
+| gnoweb | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v3 |
+| Tab #1 (open, holds a voided expense) | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v3:tab/1 |
+| Receipt | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v3:tab/1/receipt |
 | First deployment (v1) | `…/roundtab` — the 2026-12-06 deployment, still live and readable |
 
 A real settlement on that deployment, in one transaction — the caller's coins

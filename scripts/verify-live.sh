@@ -23,7 +23,7 @@
 
 set -uo pipefail
 
-PKG="${GNO_PKG:-gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2}"
+PKG="${GNO_PKG:-gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v3}"
 REMOTE="${GNO_REMOTE:-https://rpc.latest.testnets.gno.land:443}"
 GNOKEY="${GNOKEY:-gnokey}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

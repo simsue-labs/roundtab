@@ -67,8 +67,20 @@ func leaveTab(t *Tab, caller address) {
 		panic("settle your balance before leaving the tab")
 	}
 	for i := range t.Expenses {
+		if isVoided(t, t.Expenses[i].ID) {
+			continue
+		}
 		if t.Expenses[i].Payer == caller {
 			panic("you have expenses on this tab; the tab keeps its history")
+		}
+		// A share without a payment is still history: Balances() builds its
+		// rows from the current member list, so a participant who leaves takes
+		// their share out of the table and the paid/owed totals stop matching
+		// the tab. Refuse the leave instead of quietly breaking the ledger.
+		for _, p := range t.Expenses[i].Participants {
+			if p == caller {
+				panic("you have a share on this tab; the tab keeps its history")
+			}
 		}
 	}
 	for i := range t.Members {

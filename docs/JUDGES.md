@@ -8,10 +8,10 @@ never passes through a pot. This page maps what we claim to where you can check 
 
 | | |
 | --- | --- |
-| The live realm (v2) | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2 |
-| A tab with four members, real settlements and a voided expense | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2:tab/1 |
-| Its receipt | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2:tab/1/receipt |
-| A tab that is settled and closed | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v2:tab/2 |
+| The live realm (v2) | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v3 |
+| A tab with four members, real settlements and a voided expense | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v3:tab/1 |
+| Its receipt | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v3:tab/1/receipt |
+| A tab that is settled and closed | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/roundtab/v3:tab/2 |
 | 2-minute demo | [docs/demo.mp4](demo.mp4) |
 | 84-second walkthrough of corrections | [docs/demo-v2.mp4](demo-v2.mp4) |
 
@@ -59,7 +59,7 @@ TX gpDCtCGzaR2iyayzvMK2lWyUy0d+kfh26wR/0KnsCkU= at height 1,667,507
 ## Two deployments, and why
 
 Gno.land realms cannot be upgraded in place, so a change of code is a new package
-path: `…/roundtab` is the 2026-12-06 deployment and `…/roundtab/v2` (height
+path: `…/roundtab` is the 2026-12-06 deployment and `…/roundtab/v3` (height
 1,756,645, 2026-12-10) is the current one. v2 adds uneven splits, bounded rendering
 and corrections. Both are live; the submission points at v2, and
 `scripts/verify-live.sh` checks that the repository and v2 are the same code.
