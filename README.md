@@ -188,8 +188,10 @@ like a failed deployment.
 
 (A clone keeps the executable bit, so `./scripts/verify-live.sh` works there too.)
 
-Its current output on v2 ends with `PASSED: the deployment matches this
-repository and every tab's numbers agree.`
+Its current output on **v3** (checked 2026-12-11) ends with `PASSED: the deployment matches
+this repository and every tab's numbers agree.` The check is byte-level: every `.gno` file here
+is compared with the package stored on Onyx, so "the code is the code that runs" is verified
+rather than asserted.
 
 Local chain with the realm auto-loaded and four funded accounts:
 
