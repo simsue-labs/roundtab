@@ -93,8 +93,8 @@ api.gno          read-only accessors for other realms and indexers
 state.gno        types, limits, the realm's storage
 receipt.gno      the printed tab as a monospace card
 errors.gno       sentinel errors for argument problems
-roundtab_test.gno     realm calls, splits, coin movement, rendering (27 tests)
-void_test.gno         corrections: who may void, and what a void changes (6 tests)
+roundtab_test.gno     realm calls, splits, coin movement, rendering (28 tests)
+void_test.gno         corrections: who may void, and what a void changes (3 tests)
 roundtab_property_test.gno  invariants under random ledgers (2 tests, 900 cases)
 ```
 
@@ -155,7 +155,7 @@ done
 
 # GNOROOT must point at a gnolang/gno v1.8.1 checkout for the stdlib sources
 export GNOROOT=/path/to/gno
-./gno test .        # 31 tests
+./gno test .        # 33 tests
 ./gno fmt .
 ```
 
